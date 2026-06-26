@@ -1,3 +1,14 @@
+const formatDateInput = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const today = new Date();
+const maxBirthDate = formatDateInput(today);
+const minBirthDate = formatDateInput(new Date(today.getFullYear() - 150, today.getMonth(), today.getDate()));
+
 export const entityConfigs = {
   pacientes: {
     key: 'pacientes',
@@ -9,14 +20,26 @@ export const entityConfigs = {
     columns: [
       { key: 'nome_completo', label: 'Nome' },
       { key: 'cpf', label: 'CPF' },
+      {
+        key: 'data_nascimento',
+        label: 'Data de nascimento',
+        render: (value) => value ? new Date(value).toLocaleDateString('pt-BR') : '—',
+      },
       { key: 'telefone', label: 'Telefone' },
       { key: 'convenio', label: 'Convênio' },
     ],
     filters: [],
     fields: [
       { name: 'nome_completo', label: 'Nome completo', type: 'text', required: true },
-      { name: 'cpf', label: 'CPF', type: 'text', required: true },
-      { name: 'data_nascimento', label: 'Data de nascimento', type: 'date', required: true },
+      { name: 'cpf', label: 'CPF', type: 'text', required: true, mask: 'cpf' },
+      {
+        name: 'data_nascimento',
+        label: 'Data de nascimento',
+        type: 'date',
+        required: true,
+        min: minBirthDate,
+        max: maxBirthDate,
+      },
       {
         name: 'sexo',
         label: 'Sexo',
@@ -24,7 +47,7 @@ export const entityConfigs = {
         required: true,
         options: ['Feminino', 'Masculino', 'Outro'],
       },
-      { name: 'telefone', label: 'Telefone', type: 'text', required: true },
+      { name: 'telefone', label: 'Telefone', type: 'text', required: true, mask: 'phone' },
       { name: 'email', label: 'E-mail', type: 'email', required: true },
       { name: 'endereco', label: 'Endereço', type: 'text', required: true },
       { name: 'convenio', label: 'Convênio', type: 'text', required: true },
@@ -65,11 +88,20 @@ export const entityConfigs = {
       { key: 'ativo', label: 'Status', render: (value) => (value ? 'Ativo' : 'Inativo') },
     ],
     filters: [
-      { name: 'ativo', label: 'Status', type: 'select', options: ['', 'true', 'false'] },
+      {
+        name: 'ativo',
+        label: 'Status',
+        type: 'select',
+        options: [
+          { value: '', label: 'Todos' },
+          { value: 'true', label: 'Ativo' },
+          { value: 'false', label: 'Inativo' },
+        ],
+      },
     ],
     fields: [
       { name: 'nome', label: 'Nome', type: 'text', required: true },
-      { name: 'registro_profissional', label: 'CRM/COREN/CRF', type: 'text', required: true },
+      { name: 'registro_profissional', label: 'CRM/COREN/CRF', type: 'text', required: true, mask: 'crm' },
       {
         name: 'especialidade_id',
         label: 'Especialidade',
@@ -81,7 +113,7 @@ export const entityConfigs = {
       },
       { name: 'cargo', label: 'Cargo', type: 'text', required: true },
       { name: 'turno', label: 'Turno', type: 'text', required: true },
-      { name: 'telefone', label: 'Telefone', type: 'text', required: true },
+      { name: 'telefone', label: 'Telefone', type: 'text', required: true, mask: 'phone' },
       { name: 'email', label: 'E-mail', type: 'email', required: true },
       { name: 'ativo', label: 'Ativo', type: 'checkbox' },
     ],
@@ -123,7 +155,14 @@ export const entityConfigs = {
         optionLabel: 'nome',
         optionValue: 'id',
       },
-      { name: 'data_hora', label: 'Data e hora', type: 'datetime-local', required: true },
+      {
+        name: 'data_hora',
+        label: 'Data e hora',
+        type: 'datetime-local',
+        required: true,
+        min: '2020-01-01T00:00',
+        max: `${formatDateInput(new Date(today.getFullYear() + 4, today.getMonth(), today.getDate()))}T23:59`,
+      },
       {
         name: 'tipo',
         label: 'Tipo',
